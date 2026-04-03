@@ -1,0 +1,56 @@
+2026-04-02 09:00:01.123 INFO  [main]  com.app.bootstrap.Application        - Starting Application v1.2.0
+2026-04-02 09:00:01.456 INFO  [main]  com.app.config.ConfigLoader          - Loading configuration from /etc/app/config.yml
+2026-04-02 09:00:02.002 WARN  [main]  com.app.config.ConfigLoader          - Missing optional key: 'cache.ttl', using default=300
+
+2026-04-02 09:00:03.210 INFO  [worker-1] com.app.db.ConnectionPool         - Initializing DB connection pool (size=10)
+2026-04-02 09:00:03.678 INFO  [worker-1] com.app.db.ConnectionPool         - DB connection pool ready
+
+2026-04-02 09:00:04.111 INFO  [scheduler-1] com.app.jobs.CronScheduler     - Scheduled job 'SyncJob' every 5 minutes
+2026-04-02 09:05:00.005 INFO  [scheduler-1] com.app.jobs.SyncJob           - SyncJob started
+
+2026-04-02 09:05:01.112 INFO  [worker-2] com.app.service.UserService       - Fetching users from API
+2026-04-02 09:05:02.334 ERROR [worker-2] com.app.service.UserService       - API request failed: timeout after 2000ms
+java.net.SocketTimeoutException: Read timed out
+    at java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:278)
+    at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:304)
+    at java.base/java.net.SocketInputStream.read(SocketInputStream.java:184)
+    at com.app.http.HttpClient.execute(HttpClient.java:112)
+
+2026-04-02 09:05:02.998 INFO  [worker-2] com.app.service.UserService       - Retrying request (attempt 2)
+2026-04-02 09:05:03.555 INFO  [worker-2] com.app.service.UserService       - Successfully fetched 120 users
+
+2026-04-02 09:05:04.002 INFO  [worker-3] com.app.processor.UserProcessor   - Processing user batch (size=120)
+2026-04-02 09:05:05.777 WARN  [worker-3] com.app.processor.UserProcessor   - Skipped 3 invalid records
+
+2026-04-02 09:05:06.444 INFO  [worker-3] com.app.processor.UserProcessor   - Batch processed successfully
+
+2026-04-02 09:05:07.001 INFO  [scheduler-1] com.app.jobs.SyncJob           - SyncJob completed in 7000ms
+
+2026-04-02 09:10:00.010 INFO  [scheduler-1] com.app.jobs.SyncJob           - SyncJob started
+2026-04-02 09:10:01.222 INFO  [worker-4] com.app.service.UserService       - Fetching users from API
+2026-04-02 09:10:02.444 INFO  [worker-4] com.app.service.UserService       - Successfully fetched 135 users
+
+2026-04-02 09:10:03.000 ERROR [worker-5] com.app.processor.UserProcessor   - NullPointerException while processing user
+java.lang.NullPointerException: Cannot invoke "User.getId()" because "user" is null
+    at com.app.processor.UserProcessor.process(UserProcessor.java:88)
+
+2026-04-02 09:10:04.111 INFO  [worker-5] com.app.processor.UserProcessor   - Recovering from error, skipping faulty record
+
+2026-04-02 09:10:05.222 INFO  [scheduler-1] com.app.jobs.SyncJob           - SyncJob completed in 5200ms
+
+2026-04-02 09:15:00.000 INFO  [health-check] com.app.monitor.HealthService - System health check OK (uptime=15m, cpu=32%, mem=512MB)
+
+2026-04-02 09:20:00.123 WARN  [worker-6] com.app.cache.CacheManager        - Cache miss for key=user:12345
+2026-04-02 09:20:00.456 INFO  [worker-6] com.app.cache.CacheManager        - Loaded value from DB and updated cache
+
+2026-04-02 09:25:00.789 ERROR [worker-7] com.app.db.ConnectionPool         - Failed to acquire DB connection
+java.sql.SQLTransientConnectionException: Timeout waiting for connection
+    at com.app.db.ConnectionPool.getConnection(ConnectionPool.java:142)
+
+2026-04-02 09:25:01.000 INFO  [worker-7] com.app.db.ConnectionPool         - Retrying DB connection (attempt 1)
+
+2026-04-02 09:25:02.321 INFO  [worker-7] com.app.db.ConnectionPool         - Connection acquired successfully
+
+2026-04-02 09:30:00.000 INFO  [main]  com.app.shutdown.ShutdownHook        - Shutdown initiated
+2026-04-02 09:30:01.111 INFO  [main]  com.app.shutdown.ShutdownHook        - Closing DB connections
+2026-04-02 09:30:02.222 INFO  [main]  com.app.shutdown.ShutdownHook        - Application stopped gracefully
